@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Designer X — TikTok SOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00E5A0;
+    --teal-dim: #00b37e;
+    --amber: #FFB830;
+    --coral: #FF5C5C;
+    --purple: #9B7EFF;
+    --bg: #080C10;
+    --bg2: #0D1117;
+    --bg3: #131920;
+    --surface: #161C24;
+    --surface2: #1C2530;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #E8EDF2;
+    --text2: #8A96A4;
+    --text3: #4A5568;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-serif: 'Instrument Serif', serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+    width: 10px; height: 10px; background: var(--teal);
+    border-radius: 50%; transform: translate(-50%,-50%);
+    transition: width .2s, height .2s, background .2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998;
+    width: 36px; height: 36px; border: 1.5px solid rgba(0,229,160,0.4);
+    border-radius: 50%; transform: translate(-50%,-50%);
+    transition: all .15s cubic-bezier(.25,.46,.45,.94);
+  }
+  body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 18px; height: 18px; }
+  body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 56px; height: 56px; border-color: var(--teal); }
+
+  /* ── CANVAS BG ── */
+  #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5; }
+
+  /* ── NOISE OVERLAY ── */
+  .noise {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 1px solid transparent;
+    transition: all .4s;
+    backdrop-filter: blur(0px);
+  }
+  nav.scrolled {
+    background: rgba(8,12,16,0.85);
+    border-bottom-color: var(--border);
+    backdrop-filter: blur(20px);
+  }
+  .nav-logo {
+    font-family: var(--font-display); font-weight: 800; font-size: 18px;
+    letter-spacing: -0.02em; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo span { color: var(--teal); }
+  .nav-dot { width: 8px; height: 8px; background: var(--teal); border-radius: 50%; animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.6)} }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-family: var(--font-mono); font-size: 12px; color: var(--text2);
+    text-decoration: none; letter-spacing: .08em; text-transform: uppercase;
+    transition: color .2s; cursor: none;
+  }
+  .nav-links a:hover { color: var(--teal); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 2;
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; padding: 0 48px;
+    overflow: hidden;
+  }
+  .hero-tag {
+    font-family: var(--font-mono); font-size: 12px; color: var(--teal);
+    letter-spacing: .15em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 32px;
+    opacity: 0; animation: fadeUp .8s .2s forwards;
+  }
+  .hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--teal); }
+  .hero-h1 {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(56px, 9vw, 130px); line-height: .92;
+    letter-spacing: -0.04em; color: var(--text);
+    opacity: 0; animation: fadeUp .8s .35s forwards;
+  }
+  .hero-h1 em { font-style: normal; color: var(--teal); }
+  .hero-h1 .serif { font-family: var(--font-serif); font-weight: 400; font-style: italic; color: var(--text2); }
+  .hero-sub {
+    max-width: 560px; margin-top: 28px;
+    font-family: var(--font-mono); font-size: 14px; color: var(--text2);
+    line-height: 1.7; letter-spacing: .02em;
+    opacity: 0; animation: fadeUp .8s .5s forwards;
+  }
+  .hero-cta {
+    margin-top: 48px; display: flex; gap: 16px; align-items: center;
+    opacity: 0; animation: fadeUp .8s .65s forwards;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--teal); color: #000; font-family: var(--font-display);
+    font-weight: 700; font-size: 14px; letter-spacing: .03em;
+    padding: 14px 28px; border-radius: 4px; text-decoration: none;
+    cursor: none; border: none; transition: all .25s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(255,255,255,.15); transform: translateX(-100%);
+    transition: transform .3s;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,229,160,.3); }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--text2); font-family: var(--font-mono); font-size: 12px;
+    letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+    cursor: none; transition: color .2s;
+  }
+  .btn-ghost:hover { color: var(--text); }
+  .hero-scroll-hint {
+    position: absolute; bottom: 40px; left: 48px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--text3);
+    letter-spacing: .12em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeUp .8s .9s forwards;
+  }
+  .hero-scroll-hint::after {
+    content: ''; display: block; width: 1px; height: 48px;
+    background: linear-gradient(to bottom, var(--text3), transparent);
+    animation: scrollLine 1.5s 1s infinite;
+  }
+  @keyframes scrollLine { 0%{height:0;opacity:1} 100%{height:48px;opacity:0} }
+  .hero-stat-strip {
+    position: absolute; right: 48px; bottom: 40px;
+    display: flex; flex-direction: column; gap: 20px; align-items: flex-end;
+    opacity: 0; animation: fadeUp .8s 1s forwards;
+  }
+  .hero-stat { text-align: right; }
+  .hero-stat .num { font-family: var(--font-display); font-weight: 800; font-size: 32px; color: var(--teal); letter-spacing: -0.03em; }
+  .hero-stat .lbl { font-family: var(--font-mono); font-size: 10px; color: var(--text3); letter-spacing: .1em; text-transform: uppercase; }
+  .hero-grid-line {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--border), transparent);
+    right: 280px;
+  }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── SECTION WRAPPER ── */
+  section { position: relative; z-index: 2; }
+  .section-inner { max-width: 1200px; margin: 0 auto; padding: 100px 48px; }
+  .section-label {
+    font-family: var(--font-mono); font-size: 11px; color: var(--teal);
+    letter-spacing: .15em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  }
+  .section-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--teal); }
+  .section-title {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(32px, 5vw, 56px); line-height: 1;
+    letter-spacing: -0.03em; color: var(--text); margin-bottom: 12px;
+  }
+  .section-title em { font-style: normal; color: var(--teal); }
+  .section-sub {
+    font-family: var(--font-mono); font-size: 14px; color: var(--text2);
+    max-width: 500px; line-height: 1.7; margin-bottom: 64px;
+  }
+
+  /* ── REVEAL ON SCROLL ── */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s, transform .7s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* ── FUNNEL SECTION ── */
+  .funnel-wrapper { display: flex; flex-direction: column; gap: 0; }
+  .funnel-stage {
+    display: grid; grid-template-columns: 220px 1fr;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all .35s;
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .funnel-stage::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    transition: all .35s;
+  }
+  .funnel-stage.tof::before { background: var(--teal); }
+  .funnel-stage.mof::before { background: var(--purple); }
+  .funnel-stage.bof::before { background: var(--amber); }
+  .funnel-stage:not(:last-child) { border-bottom: none; }
+  .funnel-stage:first-child { border-radius: 8px 8px 0 0; }
+  .funnel-stage:last-child { border-radius: 0 0 8px 8px; }
+  .funnel-stage:hover { background: var(--surface2); transform: translateX(4px); }
+  .funnel-left {
+    padding: 32px 28px; border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .funnel-tag {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase; font-weight: 500;
+  }
+  .tof .funnel-tag { color: var(--teal); }
+  .mof .funnel-tag { color: var(--purple); }
+  .bof .funnel-tag { color: var(--amber); }
+  .funnel-stage-name {
+    font-family: var(--font-display); font-weight: 800; font-size: 22px;
+    letter-spacing: -0.02em; color: var(--text);
+  }
+  .funnel-freq {
+    font-family: var(--font-mono); font-size: 12px; color: var(--text3);
+    margin-top: auto;
+  }
+  .funnel-right { padding: 32px 36px; display: flex; flex-direction: column; gap: 16px; }
+  .funnel-goal {
+    font-family: var(--font-mono); font-size: 12px; color: var(--text2);
+    line-height: 1.6;
+  }
+  .funnel-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 5px 12px; border-radius: 2px; letter-spacing: .04em;
+    border: 1px solid;
+  }
+  .tof .pill { color: var(--teal); border-color: rgba(0,229,160,.2); background: rgba(0,229,160,.04); }
+  .mof .pill { color: var(--purple); border-color: rgba(155,126,255,.2); background: rgba(155,126,255,.04); }
+  .bof .pill { color: var(--amber); border-color: rgba(255,184,48,.2); background: rgba(255,184,48,.04); }
+
+  /* ── VIDEO STRUCTURE ── */
+  .vstruct { display: flex; flex-direction: column; gap: 0; }
+  .vblock {
+    display: grid; grid-template-columns: 100px 120px 1fr;
+    gap: 0; border: 1px solid var(--border);
+    background: var(--surface); transition: background .2s;
+    position: relative; overflow: hidden; cursor: none;
+  }
+  .vblock::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.01));
+    opacity: 0; transition: opacity .3s;
+  }
+  .vblock:hover::after { opacity: 1; }
+  .vblock:not(:last-child) { border-bottom: none; }
+  .vblock:first-child { border-radius: 8px 8px 0 0; }
+  .vblock:last-child { border-radius: 0 0 8px 8px; }
+  .vblock:hover { background: var(--surface2); }
+  .vb-num {
+    padding: 24px 20px; border-right: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 800; font-size: 28px;
+    color: var(--teal); opacity: .3;
+  }
+  .vb-time {
+    padding: 24px 20px; border-right: 1px solid var(--border);
+    display: flex; align-items: center;
+    font-family: var(--font-mono); font-size: 12px; color: var(--amber);
+    letter-spacing: .04em;
+  }
+  .vb-content { padding: 24px 28px; }
+  .vb-label { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--text); margin-bottom: 6px; }
+  .vb-desc { font-family: var(--font-mono); font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .vb-tip { font-family: var(--font-mono); font-size: 11px; color: var(--text3); margin-top: 8px; font-style: italic; }
+
+  /* ── HOOK FORMULAS ── */
+  .hooks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border-radius: 8px; overflow: hidden; }
+  .hook-card {
+    background: var(--surface); padding: 32px 28px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: background .2s; cursor: none; position: relative;
+    overflow: hidden;
+  }
+  .hook-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--teal); transform: scaleX(0); transform-origin: left;
+    transition: transform .35s cubic-bezier(.25,.46,.45,.94);
+  }
+  .hook-card:hover::before { transform: scaleX(1); }
+  .hook-card:hover { background: var(--surface2); }
+  .hook-type {
+    font-family: var(--font-mono); font-size: 10px; color: var(--teal);
+    letter-spacing: .12em; text-transform: uppercase;
+  }
+  .hook-formula {
+    font-family: var(--font-serif); font-style: italic; font-size: 17px;
+    color: var(--text); line-height: 1.5;
+  }
+  .hook-formula strong { font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--text2); }
+
+  /* ── EDITING TRICKS ── */
+  .tricks-list { display: flex; flex-direction: column; gap: 0; }
+  .trick-item {
+    display: grid; grid-template-columns: 56px 1fr 120px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all .25s; cursor: none;
+    position: relative; overflow: hidden;
+  }
+  .trick-item:not(:last-child) { border-bottom: none; }
+  .trick-item:first-child { border-radius: 8px 8px 0 0; }
+  .trick-item:last-child { border-radius: 0 0 8px 8px; }
+  .trick-item:hover { background: var(--surface2); }
+  .trick-item:hover .trick-num { color: var(--teal); }
+  .trick-num {
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+    color: var(--text3); border-right: 1px solid var(--border);
+    transition: color .25s;
+  }
+  .trick-body { padding: 20px 24px; border-right: 1px solid var(--border); }
+  .trick-name { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text); margin-bottom: 4px; }
+  .trick-desc { font-family: var(--font-mono); font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .trick-tip-text { font-family: var(--font-mono); font-size: 11px; color: var(--text3); margin-top: 6px; }
+  .trick-metric {
+    display: flex; align-items: center; justify-content: center; padding: 0 16px;
+    font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;
+    letter-spacing: .1em; text-align: center;
+  }
+  .m-retention { color: var(--teal); }
+  .m-saves { color: var(--amber); }
+  .m-comments { color: var(--coral); }
+  .m-algorithm { color: var(--purple); }
+  .m-shares { color: #FF8A65; }
+
+  /* ── CHECKLIST ── */
+  .checklist-tabs {
+    display: flex; gap: 0; border: 1px solid var(--border);
+    border-radius: 8px 8px 0 0; overflow: hidden; background: var(--surface);
+  }
+  .tab-btn {
+    flex: 1; padding: 16px 12px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--text3);
+    background: transparent; border: none; cursor: none;
+    border-right: 1px solid var(--border);
+    transition: all .2s;
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn.active { color: var(--teal); background: rgba(0,229,160,.05); }
+  .tab-btn:hover:not(.active) { color: var(--text2); background: var(--surface2); }
+  .tab-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; }
+  .tab-panel.active { display: block; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px 28px; border-bottom: 1px solid var(--border);
+    cursor: none; transition: background .2s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: var(--surface2); }
+  .check-box {
+    width: 20px; height: 20px; border: 1.5px solid var(--border2);
+    border-radius: 3px; flex-shrink: 0; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; cursor: none;
+  }
+  .check-item.checked .check-box { background: var(--teal); border-color: var(--teal); }
+  .check-item.checked .check-box::after { content: '✓'; font-size: 12px; color: #000; font-weight: 700; }
+  .check-item.checked .check-label { text-decoration: line-through; color: var(--text3); }
+  .check-item.checked .check-detail { opacity: .4; }
+  .check-label { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text); }
+  .check-detail { font-family: var(--font-mono); font-size: 12px; color: var(--text2); line-height: 1.6; margin-top: 4px; }
+  .check-text { flex: 1; }
+
+  /* ── KPI SECTION ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border-radius: 8px; overflow: hidden; }
+  .kpi-card {
+    background: var(--surface); padding: 36px 28px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: background .2s; position: relative; overflow: hidden;
+  }
+  .kpi-card:hover { background: var(--surface2); }
+  .kpi-card::before {
+    content: ''; position: absolute; bottom: 0; left: 28px; right: 28px; height: 2px;
+    background: var(--teal); transform: scaleX(0); transform-origin: left;
+    transition: transform .5s cubic-bezier(.25,.46,.45,.94);
+  }
+  .kpi-card:hover::before { transform: scaleX(1); }
+  .kpi-metric { font-family: var(--font-mono); font-size: 11px; color: var(--text3); letter-spacing: .1em; text-transform: uppercase; }
+  .kpi-value { font-family: var(--font-display); font-weight: 800; font-size: 32px; color: var(--teal); letter-spacing: -0.03em; }
+  .kpi-desc { font-family: var(--font-mono); font-size: 12px; color: var(--text2); line-height: 1.5; margin-top: 4px; }
+
+  /* ── GOLDEN RULES ── */
+  .rules-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border-radius: 8px; overflow: hidden; }
+  .rule-card {
+    background: var(--surface); padding: 32px 28px;
+    display: grid; grid-template-columns: 48px 1fr; gap: 16px;
+    align-items: start; transition: background .2s; cursor: none;
+  }
+  .rule-card:hover { background: var(--surface2); }
+  .rule-num {
+    font-family: var(--font-display); font-weight: 800; font-size: 40px;
+    color: var(--teal); opacity: .15; line-height: 1; letter-spacing: -0.04em;
+    transition: opacity .3s;
+  }
+  .rule-card:hover .rule-num { opacity: .5; }
+  .rule-text { font-family: var(--font-mono); font-size: 13px; color: var(--text2); line-height: 1.7; padding-top: 8px; }
+  .rule-text strong { color: var(--text); font-family: var(--font-display); font-weight: 700; font-size: 15px; display: block; margin-bottom: 4px; }
+
+  /* ── PROGRESS TRACKER ── */
+  .progress-bar-wrap {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--bg2); z-index: 200;
+  }
+  #progress-bar { height: 100%; background: var(--teal); width: 0%; transition: width .1s; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 2; border-top: 1px solid var(--border);
+    padding: 48px; text-align: center;
+    font-family: var(--font-mono); font-size: 12px; color: var(--text3);
+    letter-spacing: .06em;
+  }
+  footer span { color: var(--teal); }
+
+  /* ── DIVIDER ── */
+  .section-divider { border: none; border-top: 1px solid var(--border); }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    filter: blur(80px); opacity: .12;
+  }
+  .orb-teal { background: var(--teal); }
+  .orb-purple { background: var(--purple); }
+  .orb-amber { background: var(--amber); }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-track {
+    position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 8px; z-index: 50;
+  }
+  .scroll-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--text3); transition: all .3s; cursor: none;
+  }
+  .scroll-dot.active { background: var(--teal); height: 20px; border-radius: 2px; }
+
+  /* ── CUT/KEEP ── */
+  .cut-keep { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cut-side, .keep-side {
+    background: var(--surface); border-radius: 8px; padding: 28px;
+    border: 1px solid var(--border);
+  }
+  .ck-title { font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .cut-side .ck-title { color: var(--coral); }
+  .keep-side .ck-title { color: var(--teal); }
+  .ck-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .ck-list li { font-family: var(--font-mono); font-size: 12px; color: var(--text2); line-height: 1.5; padding-left: 16px; position: relative; }
+  .cut-side .ck-list li::before { content: '×'; position: absolute; left: 0; color: var(--coral); font-weight: 700; }
+  .keep-side .ck-list li::before { content: '✓'; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 0 24px; }
+    .section-inner { padding: 80px 24px; }
+    .hero-stat-strip { display: none; }
+    .hooks-grid, .rules-list, .kpi-grid, .cut-keep { grid-template-columns: 1fr; }
+    .funnel-stage, .vblock, .trick-item { grid-template-columns: 1fr; }
+    .funnel-left, .vb-num, .vb-time, .trick-num { display: none; }
+    .scroll-track { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="noise"></div>
+<div class="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo"><div class="nav-dot"></div>Designer<span>X</span></div>
+  <ul class="nav-links">
+    <li><a href="#funnel">Funnel</a></li>
+    <li><a href="#structure">Structure</a></li>
+    <li><a href="#hooks">Hooks</a></li>
+    <li><a href="#editing">Editing</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+    <li><a href="#rules">Rules</a></li>
+  </ul>
+</nav>
+
+<!-- SCROLL INDICATOR -->
+<div class="scroll-track" id="scroll-track">
+  <div class="scroll-dot active" data-section="hero"></div>
+  <div class="scroll-dot" data-section="funnel"></div>
+  <div class="scroll-dot" data-section="structure"></div>
+  <div class="scroll-dot" data-section="hooks"></div>
+  <div class="scroll-dot" data-section="editing"></div>
+  <div class="scroll-dot" data-section="checklist"></div>
+  <div class="scroll-dot" data-section="rules"></div>
+</div>
+
+<!-- HERO -->
+<section id="hero" style="position:relative; z-index:2">
+  <div class="orb orb-teal" style="width:600px;height:600px;top:-200px;left:-100px;"></div>
+  <div class="orb orb-purple" style="width:400px;height:400px;top:200px;right:-100px;"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 48px;">
+    <div class="hero-tag">TikTok Content SOP — Designer X</div>
+    <h1 class="hero-h1">
+      Create.<br>
+      <em>Go Viral.</em><br>
+      <span class="serif">Enroll students.</span>
+    </h1>
+    <p class="hero-sub">Your complete operating system for building authority on TikTok as a UI/UX freelancer — and converting followers into Designer X students.</p>
+    <div class="hero-cta">
+      <a href="#funnel" class="btn-primary">Start the SOP →</a>
+      <a href="#checklist" class="btn-ghost">Jump to checklist ↓</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">Scroll</div>
+  <div class="hero-stat-strip">
+    <div class="hero-stat"><div class="num">45s</div><div class="lbl">ideal video length</div></div>
+    <div class="hero-stat"><div class="num">40%</div><div class="lbl">completion target</div></div>
+    <div class="hero-stat"><div class="num">7×</div><div class="lbl">videos per week</div></div>
+  </div>
+</section>
+
+<!-- FUNNEL -->
+<section id="funnel">
+  <div class="section-inner">
+    <div class="section-label reveal">Content Funnel</div>
+    <h2 class="section-title reveal">Three stages.<br><em>One goal.</em></h2>
+    <p class="section-sub reveal">Every video you post belongs to one stage. Match the stage, match the format, match the CTA.</p>
+    <div class="funnel-wrapper reveal">
+      <div class="funnel-stage tof">
+        <div class="funnel-left">
+          <div class="funnel-tag">Top of funnel</div>
+          <div class="funnel-stage-name">Attract</div>
+          <div class="funnel-freq">4× per week</div>
+        </div>
+        <div class="funnel-right">
+          <div class="funnel-goal">Goal: reach + follows. Searchable topics. No backstory. Hook-first, value-dense, save-worthy.</div>
+          <div class="funnel-pills">
+            <span class="pill">Trending hooks</span><span class="pill">Relatable struggles</span><span class="pill">Hot takes</span><span class="pill">Quick tips</span><span class="pill">Beginner mistakes</span>
+          </div>
+        </div>
+      </div>
+      <div class="funnel-stage mof">
+        <div class="funnel-left">
+          <div class="funnel-tag">Middle of funnel</div>
+          <div class="funnel-stage-name">Trust</div>
+          <div class="funnel-freq">2× per week</div>
+        </div>
+        <div class="funnel-right">
+          <div class="funnel-goal">Goal: saves, comments, watch time. Deep content that filters for serious learners. High retention = algorithm push.</div>
+          <div class="funnel-pills">
+            <span class="pill">Deep tutorials</span><span class="pill">My journey</span><span class="pill">Case studies</span><span class="pill">Screen recordings</span><span class="pill">Gig reviews</span>
+          </div>
+        </div>
+      </div>
+      <div class="funnel-stage bof">
+        <div class="funnel-left">
+          <div class="funnel-tag">Bottom of funnel</div>
+          <div class="funnel-stage-name">Convert</div>
+          <div class="funnel-freq">1× per week</div>
+        </div>
+        <div class="funnel-right">
+          <div class="funnel-goal">Goal: Designer X enrollments. Only works after weeks of trust-building. Student results > sales pitches.</div>
+          <div class="funnel-pills">
+            <span class="pill">Course previews</span><span class="pill">Student results</span><span class="pill">Soft CTA</span><span class="pill">Enrollment stories</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO STRUCTURE -->
+<section id="structure" style="background: var(--bg2);">
+  <div class="section-inner">
+    <div class="section-label reveal">Video Structure</div>
+    <h2 class="section-title reveal">The <em>45-second</em><br>formula.</h2>
+    <p class="section-sub reveal">Use this for every TOF video. No deviations. No warm-ups. Value at second one.</p>
+    <div class="vstruct reveal">
+      <div class="vblock">
+        <div class="vb-num">1</div>
+        <div class="vb-time">0 – 4s</div>
+        <div class="vb-content">
+          <div class="vb-label">Hook</div>
+          <div class="vb-desc">One bold sentence. Make a promise or agitate a pain. Must create an open loop — something unresolved that forces them to stay. No intro. No greeting. No context.</div>
+          <div class="vb-tip">↳ Write the hook before you film anything else</div>
+        </div>
+      </div>
+      <div class="vblock">
+        <div class="vb-num">2</div>
+        <div class="vb-time">5 – 10s</div>
+        <div class="vb-content">
+          <div class="vb-label">Pattern break</div>
+          <div class="vb-desc">A cut, zoom, text on screen, or a surprising stat. This is where most people lose viewers — give them a visual or verbal jolt right at the 8-second mark.</div>
+          <div class="vb-tip">↳ In CapCut: duplicate clip, scale 110%, cut between them</div>
+        </div>
+      </div>
+      <div class="vblock">
+        <div class="vb-num">3</div>
+        <div class="vb-time">10 – 35s</div>
+        <div class="vb-content">
+          <div class="vb-label">Core value — 3 tips</div>
+          <div class="vb-desc">Exactly 3 tips. One sentence per tip. No explanation, no backstory, no padding. If a tip needs more than one sentence — cut it or save it for another video.</div>
+          <div class="vb-tip">↳ One tip per video idea = 3 TOF videos from your one 2-min video</div>
+        </div>
+      </div>
+      <div class="vblock">
+        <div class="vb-num">4</div>
+        <div class="vb-time">35 – 42s</div>
+        <div class="vb-content">
+          <div class="vb-label">Payoff</div>
+          <div class="vb-desc">Close the open loop from your hook. This is the "aha" moment. One sentence that makes the viewer feel the entire video was worth their time.</div>
+          <div class="vb-tip">↳ Makes viewers rewatch — which is TikTok's strongest signal</div>
+        </div>
+      </div>
+      <div class="vblock">
+        <div class="vb-num">5</div>
+        <div class="vb-time">42 – 45s</div>
+        <div class="vb-content">
+          <div class="vb-label">CTA</div>
+          <div class="vb-desc">One action only. Save this. Follow for more. Link in bio for Designer X. Never ask for two things — asking for two gets you zero.</div>
+          <div class="vb-tip">↳ Match CTA to funnel stage: TOF=save, MOF=comment, BOF=link</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:64px" class="reveal">
+      <div class="section-label" style="margin-bottom:20px">What to cut vs keep</div>
+      <div class="cut-keep">
+        <div class="cut-side">
+          <div class="ck-title">Cut all of this</div>
+          <ul class="ck-list">
+            <li>"Hey guys, welcome back to my channel"</li>
+            <li>Explaining what you're about to say before saying it</li>
+            <li>Your backstory (save for MOF content)</li>
+            <li>Points 4, 5, 6 — make them separate videos</li>
+            <li>Filler: "basically", "you know", "so yeah"</li>
+            <li>Repeating the same point twice</li>
+            <li>Slow outro / music fadeout</li>
+          </ul>
+        </div>
+        <div class="keep-side">
+          <div class="ck-title">Keep only this</div>
+          <ul class="ck-list">
+            <li>Your single strongest hook line</li>
+            <li>Your 3 best, most specific points</li>
+            <li>One concrete example per point (optional)</li>
+            <li>The payoff that closes the hook</li>
+            <li>One CTA — one action only</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOOKS -->
+<section id="hooks">
+  <div class="section-inner">
+    <div class="section-label reveal">Hook Formulas</div>
+    <h2 class="section-title reveal">Six hooks that<br><em>stop the scroll.</em></h2>
+    <p class="section-sub reveal">Every high-performing TikTok in your niche starts with one of these patterns. Adapt them, don't copy them.</p>
+    <div class="hooks-grid reveal">
+      <div class="hook-card">
+        <div class="hook-type">Pain agitation</div>
+        <div class="hook-formula">"The reason you have zero Fiverr orders has <strong>nothing to do</strong> with your skills"</div>
+      </div>
+      <div class="hook-card">
+        <div class="hook-type">Curiosity gap</div>
+        <div class="hook-formula">"I made [X] on Fiverr — and the <strong>last tip</strong> is the one nobody talks about"</div>
+      </div>
+      <div class="hook-card">
+        <div class="hook-type">Counter-intuitive</div>
+        <div class="hook-formula">"Starting at $5 on Fiverr <strong>actually hurts</strong> your sales — here's why"</div>
+      </div>
+      <div class="hook-card">
+        <div class="hook-type">Specific promise</div>
+        <div class="hook-formula">"Do these 3 things to your gig title and watch impressions go up <strong>in 48 hours</strong>"</div>
+      </div>
+      <div class="hook-card">
+        <div class="hook-type">Direct call-out</div>
+        <div class="hook-formula">"If you're a UI/UX beginner on Fiverr with <strong>zero orders</strong>, watch this"</div>
+      </div>
+      <div class="hook-card">
+        <div class="hook-type">Proof-based</div>
+        <div class="hook-formula">"I went from 0 reviews to Level 1 seller — here's the <strong>exact timeline</strong>"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDITING -->
+<section id="editing" style="background: var(--bg2);">
+  <div class="section-inner">
+    <div class="section-label reveal">Editing Playbook</div>
+    <h2 class="section-title reveal">Ten tricks.<br><em>Zero guessing.</em></h2>
+    <p class="section-sub reveal">Implement in this order. The first three alone will lift your watch time this week.</p>
+    <div class="tricks-list reveal">
+      <div class="trick-item">
+        <div class="trick-num">01</div>
+        <div class="trick-body">
+          <div class="trick-name">Jump cuts every 3–5 seconds</div>
+          <div class="trick-desc">Cut mid-sentence, not between sentences. The abrupt cut forces the brain to re-engage. Never let a single shot run longer than 6 seconds.</div>
+          <div class="trick-tip-text">CapCut: auto-cut on silence first, then tighten every gap to under 0.1s</div>
+        </div>
+        <div class="trick-metric m-retention">Watch<br>Time</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">02</div>
+        <div class="trick-body">
+          <div class="trick-name">Manual text overlays on every key point</div>
+          <div class="trick-desc">Type key points in Sinhala/English over video. Change every cut. Max 5 words per frame. High contrast. Captures the 60% watching silently.</div>
+          <div class="trick-tip-text">Since TikTok doesn't support Sinhala auto-captions — manual overlays are your substitute</div>
+        </div>
+        <div class="trick-metric m-retention">Silent<br>Viewers</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">03</div>
+        <div class="trick-body">
+          <div class="trick-name">Open loop at second 8</div>
+          <div class="trick-desc">Right after your hook, tease what's coming without revealing it. "The last tip is the one that changed everything — I'll get to that in a second." Viewer must stay to close the loop.</div>
+          <div class="trick-tip-text">Use once per video only — more than once feels manipulative</div>
+        </div>
+        <div class="trick-metric m-retention">Retention</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">04</div>
+        <div class="trick-body">
+          <div class="trick-name">Punch-in zoom on major tips</div>
+          <div class="trick-desc">When you say your most important point, cut to a slightly zoomed-in version. Even a 10% zoom creates a visual jolt. Signals "this is important" to the viewer.</div>
+          <div class="trick-tip-text">Duplicate clip → scale to 110% → cut between them on the beat</div>
+        </div>
+        <div class="trick-metric m-retention">Attention<br>Reset</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">05</div>
+        <div class="trick-body">
+          <div class="trick-name">End-screen checklist</div>
+          <div class="trick-desc">In the last 5 seconds, show all your tips as a quick on-screen list. Viewers who almost swiped will stop to screenshot it. Single biggest save-rate trick.</div>
+          <div class="trick-tip-text">Your CTA: "Save this checklist" — most effective save prompt on TikTok</div>
+        </div>
+        <div class="trick-metric m-saves">Saves</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">06</div>
+        <div class="trick-body">
+          <div class="trick-name">Before/after split screen</div>
+          <div class="trick-desc">Bad gig title vs good. Bad UI vs good UI. Bad Fiverr profile vs yours. Split screens are the most shared format in design content — value is instantly visible.</div>
+          <div class="trick-tip-text">Use CapCut's split-screen template — takes 3 minutes to set up</div>
+        </div>
+        <div class="trick-metric m-saves">Saves +<br>Shares</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">07</div>
+        <div class="trick-body">
+          <div class="trick-name">Binary question CTA</div>
+          <div class="trick-desc">"Yes or no?" or "Agree or disagree?" — never "what do you think?" Binary questions get 3× more comments because they're effortless to answer.</div>
+          <div class="trick-tip-text">Best performers: "agree or disagree?", "yes or no?", "which one are you?"</div>
+        </div>
+        <div class="trick-metric m-comments">Comments</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">08</div>
+        <div class="trick-body">
+          <div class="trick-name">Reply-to-comment videos</div>
+          <div class="trick-desc">When someone leaves a question, reply with a video. TikTok shows it to everyone who commented on the original. Free reach to a warm audience. 2× per week.</div>
+          <div class="trick-tip-text">Pin a question in your own comments to seed this: "What's your biggest Fiverr struggle?"</div>
+        </div>
+        <div class="trick-metric m-shares">Reach</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">09</div>
+        <div class="trick-body">
+          <div class="trick-name">Custom cover frame</div>
+          <div class="trick-desc">TikTok shows your cover frame on your profile grid and in search results. Pick the frame where your face is most expressive and the topic text is clearly visible.</div>
+          <div class="trick-tip-text">The frame at 1–2 seconds is usually strongest — before you're fully in motion</div>
+        </div>
+        <div class="trick-metric m-algorithm">Algorithm</div>
+      </div>
+      <div class="trick-item">
+        <div class="trick-num">10</div>
+        <div class="trick-body">
+          <div class="trick-name">Caption as a search sentence</div>
+          <div class="trick-desc">Write your caption like someone searching TikTok: "How to get your first Fiverr order as a UI/UX designer with no reviews." Not hashtag spam. 3–5 hashtags max.</div>
+          <div class="trick-tip-text">#fiverr (broad) + #uiuxdesigner (mid) + #fiverrbeginners (niche)</div>
+        </div>
+        <div class="trick-metric m-algorithm">SEO<br>Reach</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KPI -->
+<section id="kpi">
+  <div class="section-inner" style="padding-bottom: 60px;">
+    <div class="section-label reveal">Performance Targets</div>
+    <h2 class="section-title reveal">Know your<br><em>numbers.</em></h2>
+    <p class="section-sub reveal reveal-delay-1">These are your benchmarks. Track weekly. If you're under — it's the hook. If you're over — double down on that format.</p>
+    <div class="kpi-grid reveal reveal-delay-2">
+      <div class="kpi-card">
+        <div class="kpi-metric">Completion rate</div>
+        <div class="kpi-value">40–60%</div>
+        <div class="kpi-desc">On a 45-second video. This is the threshold where the algorithm starts pushing your content to new audiences.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-metric">Avg watch time</div>
+        <div class="kpi-value">18–27s</div>
+        <div class="kpi-desc">On a 45-second video. Your current 12s on 2-min videos is actually decent — now redirect that to shorter content.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-metric">Save rate</div>
+        <div class="kpi-value">5%+</div>
+        <div class="kpi-desc">Your most important metric. Tells TikTok your content is reference-worthy. End-screen checklists push this hard.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-metric">Comment rate</div>
+        <div class="kpi-value">1–3%</div>
+        <div class="kpi-desc">Healthy engagement floor. Binary questions in your CTA are the fastest way to push this number up.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-metric">Follows per 1K views</div>
+        <div class="kpi-value">10–30</div>
+        <div class="kpi-desc">Healthy growth rate for educational niche. Below 10 = your content isn't niche enough. Above 30 = you're hitting the right audience.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-metric">Your current baseline</div>
+        <div class="kpi-value">2%</div>
+        <div class="kpi-desc">Completion rate on 2-min videos. The fix is simple: cut to 45 seconds. Your 12s average watch time will become 27% completion immediately.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="checklist" style="background: var(--bg2);">
+  <div class="section-inner">
+    <div class="section-label reveal">Pre-Post Checklist</div>
+    <h2 class="section-title reveal">Run this before<br><em>every upload.</em></h2>
+    <p class="section-sub reveal">Click each item as you complete it. Every box checked = one less reason for a video to underperform.</p>
+    <div class="reveal">
+      <div class="checklist-tabs">
+        <button class="tab-btn active" onclick="switchTab('film')">Before filming</button>
+        <button class="tab-btn" onclick="switchTab('filming')">While filming</button>
+        <button class="tab-btn" onclick="switchTab('editing')">Editing</button>
+        <button class="tab-btn" onclick="switchTab('posting')">Before posting</button>
+        <button class="tab-btn" onclick="switchTab('after')">After posting</button>
+      </div>
+      <div class="tab-panel active" id="tab-film">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">One idea only</div><div class="check-detail">Confirm this video covers exactly ONE tip or point — not two or three. If there's more, split it.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Hook written first</div><div class="check-detail">Your opening sentence is written and memorised before you start filming. Don't improvise the hook.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Open loop planned</div><div class="check-detail">You know what promise you're making at second 0 and exactly when you're closing it.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Funnel stage decided</div><div class="check-detail">Is this TOF, MOF, or BOF? Your length and CTA must match the stage.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">CTA matches stage</div><div class="check-detail">TOF = save/follow. MOF = comment/share. BOF = link in bio for Designer X.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Text overlays planned</div><div class="check-detail">You know what Sinhala/English text you'll overlay for each key point. Map it before filming.</div></div></div>
+      </div>
+      <div class="tab-panel" id="tab-filming">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Start mid-sentence</div><div class="check-detail">No intro. No greeting. First word = the hook. Cut everything before it in editing.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Film hook 3× minimum</div><div class="check-detail">Pick the most natural, confident take — not the first one. The first is always a warm-up.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Speak slightly faster</div><div class="check-detail">Faster than feels natural. Compresses well on TikTok and signals confidence to viewers.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Good lighting</div><div class="check-detail">Face clearly lit. No shadows across eyes. Natural light or ring light directly in front.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Clean background</div><div class="check-detail">No clutter visible. Consistent background builds brand recognition over time.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">9:16 vertical frame</div><div class="check-detail">Film vertically. Fill the frame with your face and upper body. No black bars on sides.</div></div></div>
+      </div>
+      <div class="tab-panel" id="tab-editing">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Remove all silence gaps</div><div class="check-detail">Use auto-cut on silence first. Then manually tighten every gap to under 0.1 seconds.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Jump cut every 3–5 seconds</div><div class="check-detail">No single shot runs longer than 6 seconds. Cut mid-sentence for maximum effect.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Text overlays added</div><div class="check-detail">Key point on screen every cut. Max 5 words. High contrast. Readable in 2 seconds.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Text leads audio by 1 second</div><div class="check-detail">Show text 1 second BEFORE you say it out loud. Creates micro-tension that pulls viewers forward.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Punch-in zoom added</div><div class="check-detail">At least 1 zoom cut on your strongest tip. Duplicate clip → scale 110% → cut between.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">End-screen checklist added</div><div class="check-detail">Last 5 seconds shows all tips as a visual list. Drives screenshots and saves.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Music at 10–15% volume</div><div class="check-detail">Background music must never compete with your voice. Voice is always dominant.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Final length check</div><div class="check-detail">TOF: under 45s. MOF: under 90s. BOF: under 60s. If over — cut something.</div></div></div>
+      </div>
+      <div class="tab-panel" id="tab-posting">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Caption written as search query</div><div class="check-detail">"How to get first Fiverr order as UI/UX designer with no reviews" — not just hashtags.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">3–5 hashtags only</div><div class="check-detail">1 broad (#fiverr) + 1 mid (#uiuxdesigner) + 1 niche (#fiverrbeginners). No more.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Custom cover frame set</div><div class="check-detail">Most expressive face frame + topic text clearly visible. Set manually in TikTok.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Bio link active</div><div class="check-detail">Click your own link in bio right now. Confirm Designer X page loads correctly.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Silent watch test</div><div class="check-detail">Watch the full video with sound OFF. Does on-screen text alone tell the complete story?</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Post at consistent time</div><div class="check-detail">Same time every day. 7pm local time is a strong default. Consistency > optimal timing.</div></div></div>
+      </div>
+      <div class="tab-panel" id="tab-after">
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Reply to every comment in 30 mins</div><div class="check-detail">First 30 minutes of comments are critical. Reply fast. Reply to all. The algorithm watches this.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Watch your own video</div><div class="check-detail">Watch it fully on your phone right after posting. Signals quality to the algorithm.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Pin a question comment</div><div class="check-detail">Post a binary question comment yourself to seed engagement: "Yes or no — have you tried this?"</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Check analytics at 2 hours</div><div class="check-detail">If avg watch time is under 8s, the hook failed. Note the hook type for improvement next time.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Spot reply video opportunity</div><div class="check-detail">Is there a great comment you can reply to with a full video? That's your next day's content.</div></div></div>
+        <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text"><div class="check-label">Log results in tracker</div><div class="check-detail">Note: hook type, topic, length, avg watch time, completion %. Build your own data over time.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GOLDEN RULES -->
+<section id="rules">
+  <div class="section-inner">
+    <div class="section-label reveal">The Golden Rules</div>
+    <h2 class="section-title reveal">Seven rules.<br><em>No exceptions.</em></h2>
+    <p class="section-sub reveal">These are not tips. They're the principles everything else rests on. When a video underperforms, one of these was broken.</p>
+    <div class="rules-list reveal">
+      <div class="rule-card">
+        <div class="rule-num">1</div>
+        <div class="rule-text"><strong>One idea per video</strong>Your 2-minute videos contain 4 separate videos inside them. Split them. Narrower = better retention = more reach.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">2</div>
+        <div class="rule-text"><strong>The hook is the entire video</strong>It's not the intro. It's the reason someone stays or leaves. Write it first. Film it last. Perfect it obsessively.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">3</div>
+        <div class="rule-text"><strong>Saves beat likes</strong>Build every video around one save-worthy moment. A checklist, a formula, a comparison, a framework — something worth returning to.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">4</div>
+        <div class="rule-text"><strong>Specific beats generic</strong>"UI for SaaS founders" beats "UI design" every single time. Specificity is what makes someone feel like the video was made for them.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">5</div>
+        <div class="rule-text"><strong>Consistency beats quality</strong>A good video every day beats a perfect video once a week. The algorithm rewards regularity more than perfection.</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-num">6</div>
+        <div class="rule-text"><strong>Your 5 years is the content</strong>Real numbers, real client stories, real results. Nobody else in Sinhala has your receipts. Use them relentlessly.</div>
+      </div>
+      <div class="rule-card" style="grid-column: span 2; background: var(--surface2); border: 1px solid rgba(0,229,160,.15);">
+        <div class="rule-num" style="opacity: .4; color: var(--teal);">7</div>
+        <div class="rule-text"><strong style="color: var(--teal);">You own the Sinhala space — act like it</strong>In English, there are thousands of Fiverr and UI/UX creators. In Sinhala, you have almost zero competition. You're not building an audience — you're building a monopoly. Post before someone else does.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Designer<span>X</span> — TikTok Content SOP &nbsp;·&nbsp; Fiverr · UI/UX · Sinhala &nbsp;·&nbsp; Built for <span>Bosilu</span></p>
+</footer>
+
+<script>
+// ── CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+function animRing() { rx += (mx-rx)*.12; ry += (my-ry)*.12; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(animRing); }
+animRing();
+
+// ── PROGRESS BAR
+const pb = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const s = document.documentElement.scrollTop;
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  pb.style.width = (s/h*100)+'%';
+});
+
+// ── NAV SCROLL
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 60); });
+
+// ── CANVAS PARTICLES
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+for(let i=0; i<60; i++) particles.push({ x: Math.random()*1920, y: Math.random()*1080, vx: (Math.random()-.5)*.3, vy: (Math.random()-.5)*.3, r: Math.random()*1.5+.5, o: Math.random()*.4+.1 });
+function drawCanvas() {
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if(p.x<0) p.x=W; if(p.x>W) p.x=0;
+    if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(0,229,160,${p.o})`; ctx.fill();
+  });
+  particles.forEach((a,i) => particles.slice(i+1).forEach(b => {
+    const d = Math.hypot(a.x-b.x, a.y-b.y);
+    if(d<120) { ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.strokeStyle=`rgba(0,229,160,${.08*(1-d/120)})`; ctx.lineWidth=.5; ctx.stroke(); }
+  }));
+  requestAnimationFrame(drawCanvas);
+}
+drawCanvas();
+
+// ── SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(el => revealObs.observe(el));
+
+// ── SCROLL DOTS
+const sections = ['hero','funnel','structure','hooks','editing','checklist','rules'];
+const dots = document.querySelectorAll('.scroll-dot');
+const secObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      dots.forEach(d => d.classList.remove('active'));
+      const idx = sections.indexOf(e.target.id);
+      if(idx >= 0) dots[idx].classList.add('active');
+    }
+  });
+}, { threshold: .4 });
+sections.forEach(id => { const el = document.getElementById(id); if(el) secObs.observe(el); });
+
+// ── TABS
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', ['film','filming','editing','posting','after'][i]===tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ── CHECKLIST
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+}
+
+// ── SMOOTH ANCHOR SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if(t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
